@@ -1,6 +1,8 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getRelatedPosts, type BlogPost } from '../../lib/posts';
+import { estimateReadingMinutes } from '../../lib/reading';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -11,6 +13,14 @@ interface Props { post: CollectionEntry<'blog'> }
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long' }).format(post.data.publishedAt);
+const allEntries = (await getCollection('blog', ({ data }) => !data.draft)).toSorted((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+const currentIndex = allEntries.findIndex((entry) => entry.id === post.id);
+const newer = allEntries[currentIndex - 1];
+const older = allEntries[currentIndex + 1];
+const mappedPosts: BlogPost[] = allEntries.map((entry) => ({ id: entry.id, title: entry.data.title, description: entry.data.description ?? '', publishedAt: entry.data.publishedAt, updatedAt: entry.data.updatedAt, category: entry.data.category, tags: entry.data.tags, cover: entry.data.cover, draft: entry.data.draft, featured: entry.data.featured }));
+const currentPost = mappedPosts.find((entry) => entry.id === post.id)!;
+const related = getRelatedPosts(currentPost, mappedPosts, 3);
+const readingMinutes = estimateReadingMinutes(post.body ?? '');
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description ?? '一篇来自 Huiii 的记录。'} image={post.data.cover}>
@@ -21,6 +31,7 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long' }).format(post
       {post.data.description && <p>{post.data.description}</p>}
       <div class="article-meta">
         <time datetime={post.data.publishedAt.toISOString()}>{date}</time>
+        <span>约 {readingMinutes} 分钟阅读</span>
         {post.data.tags.map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>)}
       </div>
     </header>
@@ -31,6 +42,11 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long' }).format(post
       </nav>
     )}
     <div class="prose"><Content /></div>
+    <nav class="post-navigation" aria-label="相邻文章">
+      {older ? <a href={`/posts/${older.id}/`}><small>上一篇</small><strong>{older.data.title}</strong></a> : <span></span>}
+      {newer ? <a href={`/posts/${newer.id}/`}><small>下一篇</small><strong>{newer.data.title}</strong></a> : <span></span>}
+    </nav>
+    {related.length > 0 && <section class="related"><p class="eyebrow">Keep exploring</p><h2>相关文章</h2><div>{related.map((entry) => <a href={`/posts/${entry.id}/`}><strong>{entry.title}</strong><span>{entry.category}</span></a>)}</div></section>}
   </article>
   <div class="reading-progress" aria-hidden="true"></div>
 </BaseLayout>
@@ -44,6 +60,19 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long' }).format(post
   };
   addEventListener('scroll', updateProgress, { passive: true });
   updateProgress();
+
+  document.querySelectorAll('pre').forEach((block) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-code';
+    button.textContent = '复制';
+    button.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(block.textContent ?? '');
+      button.textContent = '已复制';
+      setTimeout(() => { button.textContent = '复制'; }, 1400);
+    });
+    block.append(button);
+  });
 </script>
 
 <style>
@@ -56,5 +85,10 @@ const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long' }).format(post
   .toc { margin: 0 0 40px; padding: 20px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
   .toc ol { margin-bottom: 0; padding-left: 22px; }
   .toc a { color: var(--muted); text-decoration: none; }
+  .prose :global(pre) { position: relative; }
+  .prose :global(.copy-code) { position: absolute; right: 10px; top: 10px; padding: 5px 9px; border: 1px solid #ffffff22; border-radius: 7px; background: #ffffff10; color: #ddd; cursor: pointer; }
+  .post-navigation { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 64px; }.post-navigation a { display: grid; padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); text-decoration: none; }.post-navigation a:last-child { text-align: right; }.post-navigation small { color: var(--muted); }
+  .related { margin-top: 56px; }.related h2 { margin-top: 0; }.related > div { display: grid; gap: 8px; }.related a { display: flex; justify-content: space-between; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; }.related span { color: var(--muted); font-size: .8rem; }
   .reading-progress { position: fixed; inset: 0 0 auto; z-index: 100; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+  @media(max-width:620px){.post-navigation{grid-template-columns:1fr}.post-navigation a:last-child{text-align:left}}
 </style>
