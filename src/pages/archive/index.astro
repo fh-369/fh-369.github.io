@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import WritingHeatmap from '../../components/WritingHeatmap.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { BlogPost } from '../../lib/posts';
+
+const entries = (await getCollection('blog', ({ data }) => !data.draft)).toSorted((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+const posts: BlogPost[] = entries.map((entry) => ({ id: entry.id, title: entry.data.title, description: entry.data.description ?? '', publishedAt: entry.data.publishedAt, updatedAt: entry.data.updatedAt, category: entry.data.category, tags: entry.data.tags, cover: entry.data.cover, draft: entry.data.draft, featured: entry.data.featured }));
+const groups = Object.entries(Object.groupBy(entries, (entry) => entry.data.publishedAt.getFullYear().toString())).toSorted(([a], [b]) => Number(b) - Number(a));
+---
+<BaseLayout title="文章归档" description="按年份和写作日期查看 Huiii 的全部文章。">
+  <header class="page-header container"><p class="eyebrow">Archive</p><h1>文章归档</h1><p>每一次发布都会在写作足迹里点亮一格。</p></header>
+  <div class="container"><WritingHeatmap posts={posts} /></div>
+  <section class="reading-container timeline" aria-label="按年份排列的文章">
+    {groups.map(([year, yearEntries]) => (
+      <section>
+        <h2>{year}</h2>
+        <ol>{yearEntries?.map((entry) => (
+          <li id={`day-${entry.data.publishedAt.toISOString().slice(0, 10)}`}>
+            <time datetime={entry.data.publishedAt.toISOString()}>{new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit' }).format(entry.data.publishedAt)}</time>
+            <a href={`/posts/${entry.id}/`}>{entry.data.title}</a>
+            <span>{entry.data.category}</span>
+          </li>
+        ))}</ol>
+      </section>
+    ))}
+  </section>
+</BaseLayout>
+<style>
+  .timeline { margin-top: 60px; }.timeline section { display: grid; grid-template-columns: 100px 1fr; gap: 24px; margin-top: 38px; }.timeline h2 { margin: 0; font-size: 2rem; }.timeline ol { margin: 0; padding: 0; list-style: none; }.timeline li { display: grid; grid-template-columns: 70px 1fr auto; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 90px; }.timeline time,.timeline span { color: var(--muted); font-size: .85rem; }.timeline a { text-decoration: none; }.timeline a:hover { color: var(--accent); } @media(max-width:620px){.timeline section{grid-template-columns:1fr}.timeline li{grid-template-columns:60px 1fr}.timeline span{display:none}}
+</style>
