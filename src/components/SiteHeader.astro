@@ -1,0 +1,32 @@
+---
+import { NAV_ITEMS, SITE_TITLE } from '../consts';
+---
+
+<header class="site-header">
+  <a class="brand" href="/">{SITE_TITLE}</a>
+  <nav aria-label="主导航">
+    {NAV_ITEMS.map((item) => <a href={item.href}>{item.label}</a>)}
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="切换深色与浅色主题">◐</button>
+</header>
+
+<script is:inline>
+  const root = document.documentElement;
+  const saved = localStorage.getItem('huiii-theme');
+  if (saved) root.dataset.theme = saved;
+  document.querySelector('.theme-toggle')?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    localStorage.setItem('huiii-theme', next);
+  });
+</script>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 22px; min-height: 66px; padding: 10px max(18px, calc((100vw - 1120px) / 2)); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(16px); }
+  .brand { margin-right: auto; font-weight: 900; text-decoration: none; }
+  nav { display: flex; gap: 18px; }
+  nav a { color: var(--muted); font-size: .9rem; text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+  .theme-toggle { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer; }
+  @media (max-width: 760px) { nav { display: none; } }
+</style>

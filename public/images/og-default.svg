@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#202328"/>
+  <rect x="70" y="70" width="1060" height="490" rx="28" fill="#2e3137" stroke="#555a62" stroke-width="4"/>
+  <circle cx="940" cy="160" r="22" fill="#f0c967"/>
+  <text x="130" y="290" fill="#f6f0df" font-family="Arial, sans-serif" font-size="90" font-weight="700">Huiii's Blog</text>
+  <text x="135" y="370" fill="#f0c967" font-family="Arial, sans-serif" font-size="34">notes · code · life</text>
+</svg>

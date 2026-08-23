@@ -1,0 +1,9 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+const projects = await getCollection('projects');
+---
+<BaseLayout title="项目展示">
+  <header class="page-header container"><p class="eyebrow">Projects</p><h1>项目展示</h1><p>真实做过、正在打磨，以及值得继续维护的作品。</p></header>
+  <section class="container grid">{projects.map((project) => <a class="card" href={`/projects/${project.id}/`}><span class="eyebrow">{project.data.status}</span><h2>{project.data.title}</h2><p>{project.data.description}</p><div class="card-meta">{project.data.stack.map((item) => <span>#{item}</span>)}</div></a>)}</section>
+</BaseLayout>

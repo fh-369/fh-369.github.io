@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import PostCard from '../../components/PostCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).toSorted(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
+);
+---
+
+<BaseLayout title="全部文章" description="Huiii 的技术学习、项目作品与生活随笔。">
+  <header class="page-header container">
+    <p class="eyebrow">All notes</p>
+    <h1>全部文章</h1>
+    <p>技术学习、项目实践和生活随笔，都按时间保存在这里。</p>
+  </header>
+  <section class="container grid" aria-label="文章列表">
+    {posts.map((post) => <PostCard id={post.id} {...post.data} />)}
+  </section>
+</BaseLayout>

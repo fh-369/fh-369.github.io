@@ -1,0 +1,23 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  description?: string;
+  publishedAt: Date;
+  category: string;
+  tags?: string[];
+}
+
+const { id, title, description, publishedAt, category, tags = [] } = Astro.props;
+const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium' }).format(publishedAt);
+---
+
+<a class="card" href={`/posts/${id}/`}>
+  <span class="eyebrow">{category}</span>
+  <h2>{title}</h2>
+  <p>{description ?? '一篇来自 Huiii 的记录。'}</p>
+  <div class="card-meta">
+    <time datetime={publishedAt.toISOString()}>{date}</time>
+    {tags.slice(0, 3).map((tag) => <span>#{tag}</span>)}
+  </div>
+</a>

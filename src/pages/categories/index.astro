@@ -1,0 +1,10 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const categories = Object.entries(Object.groupBy(posts, (post) => post.data.category)).map(([name, entries]) => ({ name, count: entries?.length ?? 0 }));
+---
+<BaseLayout title="分类">
+  <header class="page-header container"><p class="eyebrow">Categories</p><h1>文章分类</h1><p>每篇文章只选择一个最贴近内容的主要分类。</p></header>
+  <section class="container grid">{categories.map((category) => <a class="card" href={`/categories/${encodeURIComponent(category.name)}/`}><span class="eyebrow">{category.count} 篇</span><h2>{category.name}</h2><p>查看此分类下的全部内容。</p></a>)}</section>
+</BaseLayout>
