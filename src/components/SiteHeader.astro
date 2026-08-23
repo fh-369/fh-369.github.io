@@ -4,9 +4,10 @@ import { NAV_ITEMS, SITE_TITLE } from '../consts';
 
 <header class="site-header">
   <a class="brand" href="/">{SITE_TITLE}</a>
-  <nav aria-label="主导航">
+  <nav id="primary-navigation" aria-label="主导航">
     {NAV_ITEMS.map((item) => <a href={item.href}>{item.label}</a>)}
   </nav>
+  <button class="menu-toggle" type="button" aria-label="打开导航菜单" aria-controls="primary-navigation" aria-expanded="false"><span></span><span></span></button>
   <button class="theme-toggle" type="button" aria-label="切换深色与浅色主题">◐</button>
 </header>
 
@@ -19,6 +20,14 @@ import { NAV_ITEMS, SITE_TITLE } from '../consts';
     root.dataset.theme = next;
     localStorage.setItem('huiii-theme', next);
   });
+  const menuToggle = document.querySelector('.menu-toggle');
+  const navigation = document.querySelector('#primary-navigation');
+  menuToggle?.addEventListener('click', () => {
+    const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+    menuToggle.setAttribute('aria-expanded', String(!isOpen));
+    menuToggle.setAttribute('aria-label', isOpen ? '打开导航菜单' : '关闭导航菜单');
+    navigation?.toggleAttribute('data-open', !isOpen);
+  });
 </script>
 
 <style>
@@ -28,5 +37,13 @@ import { NAV_ITEMS, SITE_TITLE } from '../consts';
   nav a { color: var(--muted); font-size: .9rem; text-decoration: none; }
   nav a:hover { color: var(--accent); }
   .theme-toggle { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer; }
-  @media (max-width: 760px) { nav { display: none; } }
+  .menu-toggle { display: none; width: 38px; height: 38px; padding: 10px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); }
+  .menu-toggle span { display: block; height: 1px; margin: 4px 0; background: var(--text); }
+  @media (max-width: 760px) {
+    .site-header { gap: 8px; }
+    .menu-toggle { display: block; }
+    nav { position: absolute; left: 12px; right: 12px; top: 72px; display: none; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+    nav[data-open] { display: grid; }
+    nav a { padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--line) 24%, transparent); }
+  }
 </style>
