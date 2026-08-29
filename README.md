@@ -55,10 +55,11 @@ category: 生活随笔
 
 3. 打开仓库的 `Settings → Pages`，将 `Build and deployment` 的 `Source` 设为 `GitHub Actions`。
 4. 打开 `Actions`，等待“部署到 GitHub Pages”工作流变为绿色。
-5. 网站已按自定义域名 `https://pinghui.top` 配置。确认 GitHub Pages 构建成功后，再到域名服务商处调整 DNS，避免旧站提前中断。
-6. 回到 `Settings → Pages`，在 `Custom domain` 中填写 `pinghui.top`，DNS 生效后开启 `Enforce HTTPS`。
+5. 首次部署先使用 GitHub Pages 默认地址验证网站。部署成功后，在仓库 `Settings → Variables and secrets → Actions` 新建变量 `SITE_URL`，值填写你的 Pages 地址，例如 `https://你的用户名.github.io`。
+6. 如果仓库不是 `你的用户名.github.io`，还需要把 `astro.config.mjs` 的 `base` 设置为 `/仓库名`；具体示例见 Astro 官方文档。
+7. 确认默认地址运行正常后，再到域名服务商配置 DNS，并在 GitHub `Settings → Pages → Custom domain` 填写你的新域名，DNS 生效后开启 `Enforce HTTPS`。
 
-当前项目包含 `public/CNAME`，Astro 的 `site` 也已经设为 `https://pinghui.top`，因此不需要配置仓库名形式的 `base` 路径。如果暂时只想使用 `用户名.github.io/仓库名` 测试，需要先改 `astro.config.mjs` 的 `site` 和 `base`，并同步处理站内绝对路径；直接使用计划中的自定义域名会更简单。
+当前版本不包含任何 `CNAME` 文件，也不绑定旧域名。等你确定新域名后，再添加 `public/CNAME` 并将 `site` 改为新域名，同时移除 `base`。
 
 官方参考：[Astro 的 GitHub Pages 部署指南](https://docs.astro.build/en/guides/deploy/github/) 和 [GitHub 自定义域名说明](https://docs.github.com/pages/configuring-a-custom-domain-for-your-github-pages-site)。
 
